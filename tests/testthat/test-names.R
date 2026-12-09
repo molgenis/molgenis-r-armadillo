@@ -82,8 +82,8 @@ test_that(".check_full_name checks name length", {
 })
 
 test_that(".check_full_name checks for valid characters", {
-  expected_first_part <- "Name \".*"
-  expected_last_part <- ".* has invalid characters"
+  expected_first_part <- "Name must contain only ASCII letters"
+  expected_last_part <- ".*Name is \".*\""
   expect_error(
     .check_full_name("folder", "\U72B0"),
     paste0(expected_first_part, expected_last_part)

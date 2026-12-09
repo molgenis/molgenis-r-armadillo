@@ -61,10 +61,10 @@ armadillo.subset <- function(input_source = NULL, subset_def = NULL, source_proj
   api_post_summary_split <- .split_success_failure(api_post_summary)
 
   if (nrow(api_post_summary_split$success) == 0) {
-    cli_warn("All views failed, see details below.")
+    cli_warn("All views failed, see details above.")
     .handle_failure_messages(api_post_summary_split$failure)
   } else if (nrow(api_post_summary_split$failure) > 0 & nrow(api_post_summary_split$success) > 0) {
-    cli_warn("One or more views were not created correctly, see details below.")
+    cli_warn("One or more views were not created correctly, see details above.")
     .handle_failure_messages(api_post_summary_split$failure)
     .handle_success_messages(api_post_summary_split$success)
   } else if (nrow(api_post_summary_split$failure) == 0) {
@@ -121,7 +121,7 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   variable <- subset_vars <- NULL
   if (is.null(reference_csv)) {
     cli_abort(
-      "You must provide a .csv file with variables and tables to subset.",
+      "{.arg reference_csv} must be the path to a .csv file of variables and tables to subset, not {.code NULL}.",
       call = NULL
     )
   }
@@ -171,7 +171,7 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
     incorrect_name <- colnames(reference)[!colnames(reference) %in% allowed_cols]
     cli_abort(
       c(
-        ".csv column name {.val {incorrect_name}} is not permitted.",
+        ".csv column name{?s} {.val {incorrect_name}} {?is/are} not permitted.",
         "i" = "Allowed names are {.val {allowed_cols}}."
       ),
       call = NULL

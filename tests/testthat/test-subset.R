@@ -25,7 +25,7 @@ test_that("read_view_reference handles existing .csv file", {
 test_that("read_view_reference handles null value for `reference_csv` argument", {
   expect_error(
     .read_view_reference(NULL),
-    "You must provide a .csv file with variables and tables to subset"
+    "reference_csv. must be the path to a .csv file"
   )
 })
 
@@ -484,7 +484,7 @@ test_that("armadillo.subset_definition should return proper
 test_that("armadillo.subset_definition will throw error when .csv file doesn't exist", {
   expect_error(
     armadillo.subset_definition(NULL, NULL), 
-    "You must provide a .csv file with variables and tables to subset"
+    "reference_csv. must be the path to a .csv file"
   )
 })
 

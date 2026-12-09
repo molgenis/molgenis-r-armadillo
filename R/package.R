@@ -10,9 +10,9 @@
 #'
 #' @export
 armadillo.install_packages <- function(paths, profile = "default") { # nolint
-  msg <- paste0(
-    "You need to specify the full path(s) of the package(s);",
-    "e.g. 'C:/User/test.tar.gz'"
+  msg <- c(
+    "{.arg paths} must be the full path of each package, not an empty string.",
+    "i" = "For example {.file C:/User/test.tar.gz}."
   )
   .is_empty(msg, paths)
 
@@ -54,7 +54,8 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
   if (response$status_code == 404) {
     cli_abort(
       c(
-        "Endpoint doesn't exist.",
+        "Can't install package {.file {path}}.",
+        "x" = "Endpoint {.code /install-package} doesn't exist (status 404).",
         "i" = "Is Armadillo running in development mode?"
       ),
       call = NULL
@@ -76,14 +77,12 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
     invisible(lapply(value, .is_empty, msg = msg))
   } else if (is.character(value)) {
     if (nchar(value) == 0) {
-      cli_abort("{msg}", call = NULL)
+      cli_abort(msg, call = NULL)
     }
   } else {
+    supplied <- .describe_supplied(value)
     cli_abort(
-      c(
-        "Package path must be a character vector.",
-        "x" = "Datatype of package should be character: [{value}] is type of [{typeof(value)}]."
-      ),
+      "{.arg paths} must be a character vector, not {supplied}.",
       call = NULL
     )
   }

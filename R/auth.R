@@ -120,7 +120,10 @@ armadillo.get_token <- function(server) { # nolint
   )
   if (response$status_code == 401 || response$status_code == 403) {
     cli_abort(
-      "User doesn't have admin permissions on this server.",
+      c(
+        "User doesn't have admin permissions on this server.",
+        "x" = "{.url {armadillo}} returned status {response$status_code}."
+      ),
       call = NULL
     )
   }

@@ -26,7 +26,7 @@ test_that("profile not found when installing packages", {
       POST = mock(response, cycle = TRUE),
       content = mock("Profile not found")
     ),
-    "Endpoint doesn't exist\\."
+    "Can't install package"
   )
 })
 
@@ -82,11 +82,7 @@ test_that("install packages fails because of empty path", {
       .install_package = mock(),
       upload_file = mock()
     ),
-    paste0(
-      "You need to specify the full path(s) of the package(s);",
-      "e.g. 'C:/User/test.tar.gz'"
-    ),
-    fixed = TRUE
+    "paths. must be the full path of each package, not an empty string"
   )
 })
 
@@ -109,6 +105,6 @@ test_that("is_empty: empty string", {
 test_that("is_empty: non character type", {
   expect_error(
     .is_empty("message", NULL),
-    "Datatype of package should be character: [] is type of [NULL]"
+    "paths. must be a character vector, not .NULL."
   )
 })

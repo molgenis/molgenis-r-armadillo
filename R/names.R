@@ -81,8 +81,8 @@
   if (!grepl("^[a-zA-Z0-9_:-]+$", name, perl = TRUE)) {
     cli_abort(
       c(
-        "Name {.val {name}} has invalid characters.",
-        "i" = "Only ASCII letters, digits, {.val _}, {.val -} and {.val :} are permitted."
+        "Name must contain only ASCII letters, digits, {.val _}, {.val -} and {.val :}.",
+        "x" = "Name is {.val {name}}."
       ),
       call = NULL
     )

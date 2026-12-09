@@ -193,7 +193,7 @@ armadillo.get_project_users <- function(project_name) { # nolint
           default = NA)
       },
       error = function(cond) {
-        print("Unrecognised response: please choose from 'yes', 'no' or 'cancel'")
+        cli_inform("Unrecognised response: please choose from {.val yes}, {.val no} or {.val cancel}.")
       }
     )
   }
@@ -205,9 +205,10 @@ armadillo.get_project_users <- function(project_name) { # nolint
 }
 
 .get_overwrite_choice <- function(project_name, project_exists, overwrite_existing) {
-  if (!any(c("choose", "yes", "no") %in% overwrite_existing)) {
+  if (length(overwrite_existing) != 1 || !overwrite_existing %in% c("choose", "yes", "no")) {
+    supplied <- .describe_supplied(overwrite_existing)
     cli_abort(
-      "{.arg overwrite_existing} must be one of {.val choose}, {.val yes} or {.val no}, not {.val {overwrite_existing}}.",
+      "{.arg overwrite_existing} must be one of {.val choose}, {.val yes} or {.val no}, not {supplied}.",
       call = NULL
     )
   }
