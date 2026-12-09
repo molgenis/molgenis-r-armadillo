@@ -147,7 +147,10 @@ armadillo.load_table <- function(project, folder, name) { # nolint
     source <- .split_and_unlist(info$sourceLink, "/")
     .load_object(source[1], source[2], source[3], .load_linked_table, ".parquet", variables)
   } else {
-    stop(paste0("Table ", project, "/", object_name, " does not exist."))
+    cli_abort(
+      "Table {.val {project}/{object_name}} doesn't exist.",
+      call = NULL
+    )
   }
 }
 

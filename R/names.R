@@ -27,21 +27,32 @@
 #' @param name project name
 #' @return No return value, throws if name is invalid
 #'
+#' @importFrom cli cli_abort
 #' @noRd
 .check_project_name <- function(name) {
   stopifnot(is.character(name), length(name) == 1)
   if (nchar(name) == 0) {
-    stop("Project name cannot be empty.", call. = FALSE)
+    cli_abort("Project name can't be empty.", call = NULL)
   }
   if (nchar(name) > 56) {
-    stop("Project name has max 56 characters.", call. = FALSE)
+    cli_abort(
+      c(
+        "Project name must have at most 56 characters.",
+        "x" = "Name has {nchar(name)} characters."
+      ),
+      call = NULL
+    )
   }
   if (grepl("-$", name, perl = TRUE)) {
-    stop("Project name cannot end with a '-'.", call. = FALSE)
+    cli_abort("Project name can't end with {.val -}.", call = NULL)
   }
   if (!grepl("^[a-z0-9-]{0,55}[a-z0-9]$", name, perl = TRUE)) {
-    stop("Project name must consist of lowercase letters and numbers.",
-      call. = FALSE
+    cli_abort(
+      c(
+        "Project name must consist of lowercase letters and numbers.",
+        "i" = "Dashes are allowed inside the name."
+      ),
+      call = NULL
     )
   }
 }
@@ -57,16 +68,16 @@
 .check_name <- function(name) {
   stopifnot(is.character(name), length(name) == 1)
   if (nchar(name) == 0) {
-    stop("Folder, table or resource name cannot be empty.", call. = FALSE)
+    cli_abort("Folder, table or resource name can't be empty.", call = NULL)
   }
 
   if (!grepl("^[a-zA-Z0-9_:-]+$", name, perl = TRUE)) {
-    stop(
-      paste0(
-        "Name: ", name, " has invalid characters.\n",
-        "Only ASCII letters, digits, '_', '-' and ':' are permitted."
+    cli_abort(
+      c(
+        "Name {.val {name}} has invalid characters.",
+        "i" = "Only ASCII letters, digits, {.val _}, {.val -} and {.val :} are permitted."
       ),
-      call. = FALSE
+      call = NULL
     )
   }
 }
@@ -92,8 +103,12 @@
   full_name <- paste0(folder, "/", name)
 
   if (nchar(full_name) > 1024) {
-    stop("Folder + table/resource name cannot be longer than 1024 characters.",
-      call. = FALSE
+    cli_abort(
+      c(
+        "Folder + table/resource name must have at most 1024 characters.",
+        "x" = "Full name has {nchar(full_name)} characters."
+      ),
+      call = NULL
     )
   }
 }

@@ -24,7 +24,7 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
   )
 
   if (response$status_code == 404 && profile != "default") {
-    stop(paste0("Profile not found: [ '", profile, "' ]"))
+    cli_abort("Profile {.val {profile}} not found.", call = NULL)
   }
 
   .handle_request_error(response)
@@ -40,7 +40,7 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
 .install_package <- function(path) {
   file <- upload_file(path)
 
-  message(paste0("Attempting to install package [ '", path, "' ]"))
+  cli_inform("Attempting to install package {.file {path}}.")
   response <- POST(
     url = .get_url(),
     path = "/install-package",
@@ -52,14 +52,17 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
   )
 
   if (response$status_code == 404) {
-    stop(paste0(
-      "Endpoint doesn't exist. Make sure you're running ",
-      "Armadillo in development mode."
-    ))
+    cli_abort(
+      c(
+        "Endpoint doesn't exist.",
+        "i" = "Is Armadillo running in development mode?"
+      ),
+      call = NULL
+    )
   }
   .handle_request_error(response)
 
-  message(paste0("Package [ '", path, "' ] installed"))
+  cli_inform("Package {.file {path}} installed.")
 }
 
 #' Checks for empty list or character
@@ -73,15 +76,15 @@ armadillo.install_packages <- function(paths, profile = "default") { # nolint
     invisible(lapply(value, .is_empty, msg = msg))
   } else if (is.character(value)) {
     if (nchar(value) == 0) {
-      stop(msg)
+      cli_abort("{msg}", call = NULL)
     }
   } else {
-    stop(paste0(
-      "Datatype of package should be character: [",
-      value,
-      "] is type of [",
-      typeof(value),
-      "]"
-    ))
+    cli_abort(
+      c(
+        "Package path must be a character vector.",
+        "x" = "Datatype of package should be character: [{value}] is type of [{typeof(value)}]."
+      ),
+      call = NULL
+    )
   }
 }

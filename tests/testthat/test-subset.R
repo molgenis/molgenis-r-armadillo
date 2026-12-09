@@ -51,7 +51,7 @@ test_that("It throws an error when required columns are missing", {
     variable = c("var1", "var2"),
     target_folder = c("folder1", "folder2")
   )
-  expect_error(.check_reference_columns(df), ".csv file must contain columns entitled 'source_folder', 'source_table' and 'variable'")
+  expect_error(.check_reference_columns(df), ".csv file must contain columns .source_folder., .source_table. and .variable.")
 })
 
 test_that("It throws an error when extra columns are present", {
@@ -61,7 +61,7 @@ test_that("It throws an error when extra columns are present", {
     variable = c("var1", "var2"),
     extra_column = c("extra1", "extra2")
   )
-  expect_error(.check_reference_columns(df), ".csv column name 'extra_column' is not permitted: allowed names are 'source_folder, source_table, variable, target_folder, target_table'")
+  expect_error(.check_reference_columns(df), ".csv column name .extra_column. is not permitted")
 })
 
 test_that("It throws an error when there are missing cells", {
@@ -70,7 +70,7 @@ test_that("It throws an error when there are missing cells", {
     source_table = c("table1", "table2", NA),
     variable = c(NA, "var1", "var2")
   )
-  expect_error(.check_reference_columns(df), "The input .csv file contains empty cells: please check and try again")
+  expect_error(.check_reference_columns(df), "The input .csv file contains empty cells")
 })
 
 test_that("It nests the 'target_vars' column in the dataframe", {
@@ -160,7 +160,7 @@ test_that("It throws an error if input_source is 'subset_def' but subset_def is 
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You have specified `input_source = subset_ref` but you have not provided an object created by armadillo.subset_definition containing details of the variables and tables to include in the subset"
+    "You have specified .input_source = subset_ref. but have not provided .subset_def."
   )
 })
 
@@ -174,7 +174,7 @@ test_that("It throws an error if input_source is 'arguments' but required argume
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You must provide source_folder, source_table, target_folder, target_table and target_vars if input_source = 'arguments'"
+    "You must provide .source_folder., .source_table., .target_folder., .target_table. and .target_vars."
   )
 })
 
@@ -188,7 +188,7 @@ test_that("It displays a message if new_project is provided (deprecated)", {
       target_table = "target_table", target_vars = "target_vars",
       dry_run = NULL
     ),
-    "Argument `new project` has now been deprecated: please use `target_project` instead"
+    "Argument .new_project. has been deprecated: please use .target_project. instead"
   )
 })
 
@@ -509,7 +509,7 @@ test_that("armadillo.subset fails if source project is NULL", {
 
 test_that("armadillo.subset fails if subset_def is NULL", {
   message <- paste0(
-    "You have specified `input_source = subset_ref` but you have not provided an object created by armadillo.subset_definition containing details of the variables and tables to include in the subset"
+    "You have specified .input_source = subset_ref. but have not provided .subset_def."
   )
   expect_error(
     armadillo.subset(
@@ -519,8 +519,7 @@ test_that("armadillo.subset fails if subset_def is NULL", {
       target_table = "target_table", target_vars = "target_variables", new_project = NULL,
       dry_run = NULL
     ),
-    message,
-    fixed = TRUE
+    message
   )
 })
 

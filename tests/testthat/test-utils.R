@@ -12,7 +12,7 @@ test_that(".handle_request_error handles 500", {
   with_mocked_bindings({
     expect_error(
       .handle_request_error(response),
-      "Internal server error: Error"
+      "Internal server error.*Error"
     )
   },
   content = httr_content

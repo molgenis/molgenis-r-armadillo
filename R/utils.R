@@ -3,40 +3,29 @@
 #' @param response HTTR response
 #'
 #' @importFrom httr content
+#' @importFrom cli cli_abort
 #'
 #' @noRd
 .handle_request_error <- function(response) {
-  if (response$status_code == 401) {
-    stop("Unauthorized", call. = FALSE)
-  } else if (response$status_code == 403) {
-    stop("Forbidden", call. = FALSE)
-  } else if (response$status_code == 404) {
-    stop(
-      content(response, as = "parsed", encoding = "UTF-8")$message,
-      call. = FALSE
+  status <- response$status_code
+  if (status == 401) {
+    cli_abort("Unauthorized.", call = NULL)
+  } else if (status == 403) {
+    cli_abort("Forbidden.", call = NULL)
+  } else if (status == 404 || status == 409) {
+    message <- content(response, as = "parsed", encoding = "UTF-8")$message
+    cli_abort("{message}", call = NULL)
+  } else if (status == 500) {
+    message <- content(response, as = "parsed", encoding = "UTF-8")$message
+    cli_abort(
+      c("Internal server error.", "i" = "{message}"),
+      call = NULL
     )
-  } else if (response$status_code == 409) {
-    stop(
-      content(response, as = "parsed", encoding = "UTF-8")$message,
-      call. = FALSE
-    )
-  } else if (response$status_code == 500) {
-    stop(
-      paste0(
-        "Internal server error: ",
-        content(response, as = "parsed", encoding = "UTF-8")$message
-      ),
-      call. = FALSE
-    )
-  } else if (response$status_code >= 300) {
-    stop(
-      paste0(
-        "Something went wrong (",
-        response$status_code,
-        "): ",
-        content(response, as = "parsed", encoding = "UTF-8")$message
-      ),
-      call. = FALSE
+  } else if (status >= 300) {
+    message <- content(response, as = "parsed", encoding = "UTF-8")$message
+    cli_abort(
+      c("Something went wrong (status {status}).", "i" = "{message}"),
+      call = NULL
     )
   }
 }
@@ -49,9 +38,12 @@
 #' @noRd
 .get_url <- function() {
   if (!exists("armadillo_url", envir = .pkgglobalenv)) {
-    stop("You are not logged in.
-         Please log in with armadillo.login('<YOUR_SERVER>')",
-      call. = FALSE
+    cli_abort(
+      c(
+        "You are not logged in.",
+        "i" = "Log in with {.code armadillo.login('<YOUR_SERVER>')}."
+      ),
+      call = NULL
     )
   }
   .pkgglobalenv$armadillo_url
@@ -78,9 +70,12 @@
     )
     c("Authorization" = paste0("Basic ", encoded))
   } else {
-    stop("You are not logged in.
-         Please log in with armadillo.login('<YOUR_SERVER>')",
-      call. = FALSE
+    cli_abort(
+      c(
+        "You are not logged in.",
+        "i" = "Log in with {.code armadillo.login('<YOUR_SERVER>')}."
+      ),
+      call = NULL
     )
   }
 }

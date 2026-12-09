@@ -17,7 +17,7 @@
 
   file <- tempfile()
   on.exit(unlink(file))
-  message("Compressing...")
+  cli_inform("Compressing...")
   extension <- compression_function(object, file = file)
 
   response <- httr::POST(
@@ -35,7 +35,7 @@
   )
   .handle_request_error(response)
 
-  message(paste0("Uploaded ", full_name))
+  cli_inform("Uploaded {.val {full_name}}.")
 }
 
 #' List the objects in a project based on the file type
@@ -112,7 +112,7 @@
   )
   .handle_request_error(response)
 
-  message(paste0("Deleted '", object_name, "'"))
+  cli_inform("Deleted {.val {object_name}}.")
 }
 
 #' Delete object
@@ -145,7 +145,7 @@
            new_name = name,
            extension) {
     if (folder == new_folder && name == new_name) {
-      stop("Cannot copy table or resource onto itself.", call. = FALSE)
+      cli_abort("Can't copy table or resource onto itself.", call = NULL)
     }
     .check_full_name(new_folder, new_name)
 
@@ -167,10 +167,9 @@
 
     .handle_request_error(response)
 
-    message(paste0(
-      "Copied '", project, "/", object_name, "' to '",
-      project, "/", new_object_name, "'."
-    ))
+    cli_inform(
+      "Copied {.val {project}/{object_name}} to {.val {project}/{new_object_name}}."
+    )
 
     invisible(response)
   }
@@ -191,7 +190,7 @@
            extension) {
     if (folder == new_folder &&
       name == new_name) {
-      stop("Cannot move table or resource onto itself.", call. = FALSE)
+      cli_abort("Can't move table or resource onto itself.", call = NULL)
     }
     .check_full_name(new_folder, new_name)
 
@@ -213,10 +212,9 @@
 
     .handle_request_error(response)
 
-    message(paste0(
-      "Moved '", project, "/", object_name,
-      "' to '", project, "/", new_object_name, "'."
-    ))
+    cli_inform(
+      "Moved {.val {project}/{object_name}} to {.val {project}/{new_object_name}}."
+    )
 
     invisible(response)
   }

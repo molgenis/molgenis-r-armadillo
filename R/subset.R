@@ -23,7 +23,7 @@
 #' and return a warning
 #' @param new_project Deprecated: use \code{target_project} instead
 #' @param dry_run Defunct: previously enabgled dry-run to check which variables are missing
-#' @importFrom cli cli_alert_success
+#' @importFrom cli cli_alert_success cli_warn
 #'
 #' @return missing variables provided in the subset definition
 #'
@@ -61,14 +61,10 @@ armadillo.subset <- function(input_source = NULL, subset_def = NULL, source_proj
   api_post_summary_split <- .split_success_failure(api_post_summary)
 
   if (nrow(api_post_summary_split$success) == 0) {
-    warning("All views failed, see details below.",
-      immediate. = T, call. = F
-    )
+    cli_warn("All views failed, see details below.")
     .handle_failure_messages(api_post_summary_split$failure)
   } else if (nrow(api_post_summary_split$failure) > 0 & nrow(api_post_summary_split$success) > 0) {
-    warning("One or more views were not created correctly, see details below.",
-      immediate. = T, call. = F
-    )
+    cli_warn("One or more views were not created correctly, see details below.")
     .handle_failure_messages(api_post_summary_split$failure)
     .handle_success_messages(api_post_summary_split$success)
   } else if (nrow(api_post_summary_split$failure) == 0) {
@@ -102,8 +98,7 @@ armadillo.subset <- function(input_source = NULL, subset_def = NULL, source_proj
 #' @export
 armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # nolint
   if (!is.null(vars)) {
-    message("Argument `vars` has been renamed `reference_csv`: please rename argument to silence
-            this message")
+    cli_inform("Argument {.arg vars} has been renamed {.arg reference_csv}: please rename argument to silence this message.")
     reference_csv <- vars
   }
   variable <- folder <- . <- subset_vars <- vars_to_subset <- NULL # nolint
@@ -125,7 +120,10 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 .read_view_reference <- function(reference_csv) {
   variable <- subset_vars <- NULL
   if (is.null(reference_csv)) {
-    stop("You must provide a .csv file with variables and tables to subset")
+    cli_abort(
+      "You must provide a .csv file with variables and tables to subset.",
+      call = NULL
+    )
   }
 
   reference <- suppressWarnings(
@@ -142,10 +140,8 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 #' @importFrom stringr str_replace
 #' @noRd
 .rename_reference_columns <- function(reference, old_name, new_name) {
-  colname_message <- "Renaming .csv column name `%s` to `%s`: please update your .csv file to silence this message."
-
   if (any(colnames(reference) %in% old_name)) {
-    message(sprintf(colname_message, old_name, new_name))
+    cli_inform("Renaming .csv column name {.val {old_name}} to {.val {new_name}}: please update your .csv file to silence this message.")
     colnames(reference) <- str_replace(colnames(reference), old_name, new_name)
   }
 
@@ -160,21 +156,33 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 #' @noRd
 .check_reference_columns <- function(reference) {
   if (!all(c("source_folder", "source_table", "variable") %in% colnames(reference))) {
-    stop(".csv file must contain columns entitled 'source_folder', 'source_table' and 'variable'")
+    cli_abort(
+      ".csv file must contain columns {.val source_folder}, {.val source_table} and {.val variable}.",
+      call = NULL
+    )
   }
 
   allowed_cols <- c("source_folder", "source_table", "variable", "target_folder", "target_table")
 
   if (any(colnames(reference) %in% allowed_cols == FALSE)) {
     incorrect_name <- colnames(reference)[!colnames(reference) %in% allowed_cols]
-    stop(paste0(
-      ".csv column name ", "'", incorrect_name, "'", " is not permitted: allowed names are ", "'",
-      paste0(allowed_cols, collapse = ", "), "'"
-    ))
+    cli_abort(
+      c(
+        ".csv column name {.val {incorrect_name}} is not permitted.",
+        "i" = "Allowed names are {.val {allowed_cols}}."
+      ),
+      call = NULL
+    )
   }
 
   if (any(reference %>% unlist() %>% is.na())) {
-    stop("The input .csv file contains empty cells: please check and try again")
+    cli_abort(
+      c(
+        "The input .csv file contains empty cells.",
+        "i" = "Please check and try again."
+      ),
+      call = NULL
+    )
   }
 }
 
@@ -201,13 +209,13 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 .set_default_targets <- function(subset_ref) {
   source_folder <- source_table <- NULL
   if (!"target_folder" %in% colnames(subset_ref)) {
-    message("'target_folder' not specified in .csv file: defaulting to source folder name")
+    cli_inform("{.val target_folder} not specified in .csv file: defaulting to source folder name.")
     subset_ref <- subset_ref %>%
       mutate(target_folder = source_folder)
   }
 
   if (!"target_table" %in% colnames(subset_ref)) {
-    message("'target_table' not specified in .csv file: defaulting to source table name")
+    cli_inform("{.val target_table} not specified in .csv file: defaulting to source table name.")
     subset_ref <- subset_ref %>%
       mutate(target_table = source_table)
   }
@@ -228,31 +236,39 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
                               dry_run) {
   if (!is.null(new_project)) {
     target_project <- new_project
-    message("Argument `new project` has now been deprecated: please use `target_project` instead")
+    cli_inform("Argument {.arg new_project} has been deprecated: please use {.arg target_project} instead.")
   }
 
   if (is.null(source_project)) {
-    stop(
-      paste0("You must provide the name of the source project from ", "which you will subset")
+    cli_abort(
+      "You must provide the name of the source project from which you will subset.",
+      call = NULL
     )
   }
 
   if (is.null(target_project)) {
-    stop("You must provide a name for the target project")
+    cli_abort("You must provide a name for the target project.", call = NULL)
   }
 
   if (input_source == "subset_def" & is.null(subset_def)) {
-    stop(
-      "You have specified `input_source = subset_ref` but you have not provided an object created by armadillo.subset_definition containing details of the variables and tables to include in the subset"
+    cli_abort(
+      c(
+        "You have specified {.code input_source = subset_ref} but have not provided {.arg subset_def}.",
+        "i" = "Provide an object created by {.fn armadillo.subset_definition} containing details of the variables and tables to include in the subset."
+      ),
+      call = NULL
     )
   }
 
   if (input_source == "arguments" & (is.null(source_folder) | is.null(source_table) | is.null(target_folder) | is.null(target_table) | is.null(target_vars))) {
-    stop("You must provide source_folder, source_table, target_folder, target_table and target_vars if input_source = 'arguments'")
+    cli_abort(
+      "You must provide {.arg source_folder}, {.arg source_table}, {.arg target_folder}, {.arg target_table} and {.arg target_vars} if {.code input_source = 'arguments'}.",
+      call = NULL
+    )
   }
 
   if (!is.null(dry_run)) {
-    message("Argument `dry_run` is now defunct")
+    cli_inform("Argument {.arg dry_run} is now defunct.")
   }
 }
 

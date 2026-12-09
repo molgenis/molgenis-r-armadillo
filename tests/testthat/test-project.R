@@ -55,7 +55,7 @@ test_that("armadillo.create_project creates a folder", {
 
   expect_message(
     armadillo.create_project("project"),
-    "Created project 'project'"
+    "Created project .project."
   )
 
   stub_registry_clear()
@@ -86,7 +86,7 @@ test_that("armadillo.create_project with users", {
       "project",
       list("user1@users.com", "user2@users.com")
     ),
-    "Created project 'project' with users: user1@users.com, user2@users.com"
+    "Created project .project. with users: .user1@users.com. and .user2@users.com."
   )
 
   stub_registry_clear()
@@ -115,7 +115,7 @@ test_that("armadillo.create_project with empty user list", {
 
   expect_message(
     armadillo.create_project("project", list()),
-    "Created project 'project' without users"
+    "Created project .project. without users"
   )
 
   stub_registry_clear()
@@ -168,7 +168,7 @@ test_that("armadillo.delete_project deletes project", {
 
   expect_message(
     armadillo.delete_project("project"),
-    "Deleted project 'project'"
+    "Deleted project .project."
   )
 
   stub_registry_clear()
@@ -227,7 +227,7 @@ test_that("armadillo.get_project_users with a non existing project", {
     )
   expect_error(
     armadillo.get_project_users("nonexisting-project"),
-    "Project nonexisting-project not found."
+    "Project .nonexisting-project. not found"
   )
 
   stub_registry_clear()
@@ -257,7 +257,7 @@ test_that("armadillo.create_project without overwriting existing project", {
   # Case sensitive
   expect_message(
     armadillo.create_project("other-project", overwrite_existing = "no"),
-    "Did not create project: 'other-project' already exists and overwrite is set to 'no'"
+    "Did not create project .other-project"
   )
 
   # Non case sensitive
@@ -292,7 +292,7 @@ test_that("armadillo.create_project with existing overwrite", {
 
   expect_message(
     armadillo.create_project("other-project", overwrite_existing = "yes"),
-    "Created project 'other-project' without users"
+    "Created project .other-project. without users"
   )
 
   stub_registry_clear()
@@ -325,9 +325,7 @@ test_that("armadillo.create_project with nonexisting overwrite", {
       overwrite_existing = "yes"
     ),
     # Required for linting
-    paste0(
-      "Created project 'other-projectnumbertwo' without users with overwrite set to 'yes'"
-    ),
+    "Overwrite was set to .yes.",
   )
 
   stub_registry_clear()

@@ -12,7 +12,7 @@ test_that("failed to install a package", {
       POST = mock(response, cycle = TRUE), 
       content = function(response, as, encoding){list(message = "")}
     ),
-    "Internal server error: "
+    "Internal server error"
   )
 })
 
@@ -26,10 +26,7 @@ test_that("profile not found when installing packages", {
       POST = mock(response, cycle = TRUE),
       content = mock("Profile not found")
     ),
-    paste0(
-      "Endpoint doesn't exist. ",
-      "Make sure you're running Armadillo in development mode."
-    )
+    "Endpoint doesn't exist\\."
   )
 })
 
@@ -56,8 +53,7 @@ test_that("failed to install a package", {
         upload_file = mock(),
         POST =  mock(response, cycle = TRUE)  
       ),
-      "Profile not found: [ 'exposome' ]",
-      fixed = TRUE
+      "Profile .exposome. not found"
     )
 })
 
