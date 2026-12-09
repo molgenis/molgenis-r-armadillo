@@ -400,8 +400,8 @@ failure <- with_mocked_bindings(
   mutate(message = failure_message_list)
 
 failure_message_list <- list(
-  "View 'target_folder/target_table' failed with status '409': 'Project 'link-test222' already has an object 'core-variables/nonrep.alf'",
-  "View 'target_folder/target_table' failed with status '409': 'Project 'link-test222' already has an object 'core-variables/nonrep.alf'"
+  "View 'target_folder/target_table' failed with status '409': Project 'link-test222' already has an object 'core-variables/nonrep.alf'",
+  "View 'target_folder/target_table' failed with status '409': Project 'link-test222' already has an object 'core-variables/nonrep.alf'"
 )
 
 test_that(".format_failure_message formats failure messages for display", {
@@ -749,7 +749,7 @@ test_that(".stop_if_all_missing aborts when all variables are missing", {
   
   expect_error(
     .stop_if_all_missing(missing_vars, source_table, updated_target_vars, source_folder, target_table),
-    "None of the variables specified for target table 'target_data' exist in 'data_folder/source_data'."
+    "None of the variables specified for target table .target_data. exist in .data_folder/source_data."
   )
 })
 

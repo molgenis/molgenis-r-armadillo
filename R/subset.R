@@ -520,7 +520,7 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   failure_message <- failures %>%
     pmap(function(target_folder, target_table, status, message, ...) {
       sprintf(
-        "View '%s/%s' failed with status '%s': '%s", target_folder,
+        "View '%s/%s' failed with status '%s': %s", target_folder,
         target_table, status, message
       )
     })
@@ -558,7 +558,7 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   failures <- failure_summary %>%
     mutate(message = .get_failure_messages(.$post))
   failures_neat <- .format_failure_message(failures)
-  failures_neat %>% walk(cli_alert_danger)
+  failures_neat %>% walk(function(failure) cli_alert_danger("{failure}"))
 }
 
 #' Handles success messages
@@ -571,7 +571,7 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 #' @noRd
 .handle_success_messages <- function(successes) {
   success_neat <- .format_success_message(successes)
-  success_neat %>% walk(cli_alert_success)
+  success_neat %>% walk(function(success) cli_alert_success("{success}"))
 }
 
 #' Check Armadillo Backend Version
@@ -600,10 +600,12 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   if(version != "dev" && numeric_version(version) < numeric_version("4.7.1")) {
     cli::cli_abort(
       c(
-        "x" = "`armadillo.subset` is only compatible with Armadillo versions 4.7.1 and above", 
-        "i" = "Your Armadillo version is {version}", 
-        "i" = "To upgrade Armadillo please consult the documentation at https://molgenis.github.io/molgenis-service-armadillo/pages/install_management/"),
-      call = NULL)
+        "{.fn armadillo.subset} requires Armadillo 4.7.1 or above.",
+        "x" = "Server version is {.val {version}}.",
+        "i" = "To upgrade, see {.url https://molgenis.github.io/molgenis-service-armadillo/pages/install_management/}."
+      ),
+      call = NULL
+    )
   }
 }
 
@@ -638,8 +640,9 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 .print_missing_vars_message <- function(missing_vars, source_table, target_folder, target_table) {
   cli_inform(
     c(
-      "!" = "Variable(s) '{missing_vars}' do not exist in object '{source_table}'.", 
-      "i" = "Table '{target_folder}/{target_table}' was created without these variables")
+      "!" = "Variables not found in object {.val {source_table}}: {.val {missing_vars}}.",
+      "i" = "Table {.val {target_folder}/{target_table}} was created without the missing variables."
+    )
   )
   cli::cli_text("")
 }
@@ -701,7 +704,8 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   if (length(missing_vars) == length(updated_target_vars$variable)) {
     cli::cli_abort(
       c(
-        "x" = "None of the variables specified for target table '{target_table}' exist in '{source_folder}/{source_table}'.", 
+        "None of the variables specified for target table {.val {target_table}} exist in {.val {source_folder}/{source_table}}.",
+        "x" = "Missing variables: {.val {missing_vars}}.",
         "i" = "Please revise your subset definition and try again."
       ),
       call = NULL
