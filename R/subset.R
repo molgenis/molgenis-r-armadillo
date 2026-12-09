@@ -157,7 +157,10 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 .check_reference_columns <- function(reference) {
   if (!all(c("source_folder", "source_table", "variable") %in% colnames(reference))) {
     cli_abort(
-      ".csv file must contain columns {.val source_folder}, {.val source_table} and {.val variable}.",
+      c(
+        ".csv file must contain columns {.val source_folder}, {.val source_table} and {.val variable}.",
+        "x" = "Columns found: {.val {colnames(reference)}}."
+      ),
       call = NULL
     )
   }
@@ -176,9 +179,11 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
   }
 
   if (any(reference %>% unlist() %>% is.na())) {
+    empty_columns <- names(which(colSums(is.na(reference)) > 0))
     cli_abort(
       c(
         "The input .csv file contains empty cells.",
+        "x" = "Columns with empty cells: {.val {empty_columns}}.",
         "i" = "Please check and try again."
       ),
       call = NULL
@@ -241,28 +246,40 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
 
   if (is.null(source_project)) {
     cli_abort(
-      "You must provide the name of the source project from which you will subset.",
+      "{.arg source_project} must be the name of the project to subset from, not {.code NULL}.",
       call = NULL
     )
   }
 
   if (is.null(target_project)) {
-    cli_abort("You must provide a name for the target project.", call = NULL)
+    cli_abort(
+      "{.arg target_project} must be the name of the project to create, not {.code NULL}.",
+      call = NULL
+    )
   }
 
   if (input_source == "subset_def" & is.null(subset_def)) {
     cli_abort(
       c(
-        "You have specified {.code input_source = subset_ref} but have not provided {.arg subset_def}.",
-        "i" = "Provide an object created by {.fn armadillo.subset_definition} containing details of the variables and tables to include in the subset."
+        "{.arg subset_def} must be an object created by {.fn armadillo.subset_definition} when {.code input_source = \"subset_def\"}, not {.code NULL}.",
+        "i" = "It holds the variables and tables to include in the subset."
       ),
       call = NULL
     )
   }
 
   if (input_source == "arguments" & (is.null(source_folder) | is.null(source_table) | is.null(target_folder) | is.null(target_table) | is.null(target_vars))) {
+    unset <- c(
+      source_folder = is.null(source_folder), source_table = is.null(source_table),
+      target_folder = is.null(target_folder), target_table = is.null(target_table),
+      target_vars = is.null(target_vars)
+    )
+    unset <- names(unset)[unset]
     cli_abort(
-      "You must provide {.arg source_folder}, {.arg source_table}, {.arg target_folder}, {.arg target_table} and {.arg target_vars} if {.code input_source = 'arguments'}.",
+      c(
+        "{.arg source_folder}, {.arg source_table}, {.arg target_folder}, {.arg target_table} and {.arg target_vars} must all be set when {.code input_source = \"arguments\"}.",
+        "x" = "{.arg {unset}} {?is/are} {.code NULL}."
+      ),
       call = NULL
     )
   }

@@ -132,7 +132,7 @@ test_that("It throws an error if source_project is NULL", {
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You must provide the name of the source project from which you will subset"
+    "source_project. must be the name of the project to subset from"
   )
 })
 
@@ -146,7 +146,7 @@ test_that("It throws an error if target_project is NULL", {
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You must provide a name for the target project"
+    "target_project. must be the name of the project to create"
   )
 })
 
@@ -160,7 +160,7 @@ test_that("It throws an error if input_source is 'subset_def' but subset_def is 
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You have specified .input_source = subset_ref. but have not provided .subset_def."
+    "subset_def. must be an object created by"
   )
 })
 
@@ -174,7 +174,7 @@ test_that("It throws an error if input_source is 'arguments' but required argume
       target_vars = "target_vars", new_project = NULL,
       dry_run = NULL
     ),
-    "You must provide .source_folder., .source_table., .target_folder., .target_table. and .target_vars."
+    "must all be set when .input_source = \"arguments\""
   )
 })
 
@@ -490,8 +490,7 @@ test_that("armadillo.subset_definition will throw error when .csv file doesn't e
 
 test_that("armadillo.subset fails if source project is NULL", {
   message <- paste0(
-    "You must provide the name of the source ",
-    "project from which you will subset"
+    "source_project. must be the name of the project to subset from"
   )
 
   expect_error(
@@ -502,14 +501,13 @@ test_that("armadillo.subset fails if source project is NULL", {
       target_table = "target_table", target_vars = "target_variables", new_project = NULL,
       dry_run = NULL
     ),
-    message,
-    fixed = TRUE
+    message
   )
 })
 
 test_that("armadillo.subset fails if subset_def is NULL", {
   message <- paste0(
-    "You have specified .input_source = subset_ref. but have not provided .subset_def."
+    "subset_def. must be an object created by"
   )
   expect_error(
     armadillo.subset(

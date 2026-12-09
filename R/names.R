@@ -44,12 +44,19 @@
     )
   }
   if (grepl("-$", name, perl = TRUE)) {
-    cli_abort("Project name can't end with {.val -}.", call = NULL)
+    cli_abort(
+      c(
+        "Project name can't end with {.val -}.",
+        "x" = "Name is {.val {name}}."
+      ),
+      call = NULL
+    )
   }
   if (!grepl("^[a-z0-9-]{0,55}[a-z0-9]$", name, perl = TRUE)) {
     cli_abort(
       c(
         "Project name must consist of lowercase letters and numbers.",
+        "x" = "Name is {.val {name}}.",
         "i" = "Dashes are allowed inside the name."
       ),
       call = NULL

@@ -207,7 +207,7 @@ armadillo.get_project_users <- function(project_name) { # nolint
 .get_overwrite_choice <- function(project_name, project_exists, overwrite_existing) {
   if (!any(c("choose", "yes", "no") %in% overwrite_existing)) {
     cli_abort(
-      "{.arg overwrite_existing} must be one of {.val choose}, {.val yes} or {.val no}.",
+      "{.arg overwrite_existing} must be one of {.val choose}, {.val yes} or {.val no}, not {.val {overwrite_existing}}.",
       call = NULL
     )
   }

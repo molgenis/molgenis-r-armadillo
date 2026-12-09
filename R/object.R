@@ -145,7 +145,13 @@
            new_name = name,
            extension) {
     if (folder == new_folder && name == new_name) {
-      cli_abort("Can't copy table or resource onto itself.", call = NULL)
+      cli_abort(
+        c(
+          "Can't copy table or resource onto itself.",
+          "x" = "Source and target are both {.val {folder}/{name}}."
+        ),
+        call = NULL
+      )
     }
     .check_full_name(new_folder, new_name)
 
@@ -190,7 +196,13 @@
            extension) {
     if (folder == new_folder &&
       name == new_name) {
-      cli_abort("Can't move table or resource onto itself.", call = NULL)
+      cli_abort(
+        c(
+          "Can't move table or resource onto itself.",
+          "x" = "Source and target are both {.val {folder}/{name}}."
+        ),
+        call = NULL
+      )
     }
     .check_full_name(new_folder, new_name)
 
