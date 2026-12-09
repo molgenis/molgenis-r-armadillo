@@ -61,7 +61,7 @@ test_that("It throws an error when extra columns are present", {
     variable = c("var1", "var2"),
     extra_column = c("extra1", "extra2")
   )
-  expect_error(.check_reference_columns(df), ".csv column name .extra_column. is not permitted")
+  expect_error(.check_reference_columns(df), ".csv file must only contain the columns.*not permitted: .extra_column.")
 })
 
 test_that("It throws an error when there are missing cells", {

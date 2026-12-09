@@ -171,8 +171,8 @@ armadillo.subset_definition <- function(reference_csv = NULL, vars = NULL) { # n
     incorrect_name <- colnames(reference)[!colnames(reference) %in% allowed_cols]
     cli_abort(
       c(
-        ".csv column name{?s} {.val {incorrect_name}} {?is/are} not permitted.",
-        "i" = "Allowed names are {.val {allowed_cols}}."
+        ".csv file must only contain the columns {.val {allowed_cols}}.",
+        "x" = "Column{?s} not permitted: {.val {incorrect_name}}."
       ),
       call = NULL
     )
