@@ -17,7 +17,7 @@ test_that(".check_admin errors on 403 for non-admin user", {
 
   expect_error(
     .check_admin("https://test.nl/"),
-    "User does not have admin permissions on this server."
+    "User doesn't have admin permissions on this server."
   )
 
   stub_registry_clear()
@@ -29,7 +29,7 @@ test_that(".check_admin errors on 401 for unauthenticated user", {
 
   expect_error(
     .check_admin("https://test.nl/"),
-    "User does not have admin permissions on this server."
+    "User doesn't have admin permissions on this server."
   )
 
   stub_registry_clear()
@@ -51,7 +51,7 @@ test_that("armadillo.login errors when user is not admin", {
       armadillo.login("https://test.nl/"),
       .get_token = function(server) "fake-token"
     ),
-    "User does not have admin permissions on this server."
+    "User doesn't have admin permissions on this server."
   )
 
   stub_registry_clear()
@@ -82,7 +82,7 @@ test_that("armadillo.login_basic errors when user is not admin", {
 
   expect_error(
     armadillo.login_basic("https://test.nl/", "user", "pass"),
-    "User does not have admin permissions on this server."
+    "User doesn't have admin permissions on this server."
   )
 
   stub_registry_clear()

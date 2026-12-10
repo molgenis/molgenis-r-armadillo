@@ -35,14 +35,19 @@ armadillo.create_project <- function(project_name = NULL, users = NULL, overwrit
 
   if (choice == TRUE & !project_exists) {
     .create_project(project_name, users)
-    message(.create_project_message(project_name, users))
+    message <- .create_project_message(project_name, users)
+    cli_inform("{message}")
   } else if (choice == TRUE & project_exists) {
     .create_project(project_name, users)
-    message(paste0(.create_project_message(project_name, users), " with overwrite set to 'yes'"))
+    message <- .create_project_message(project_name, users)
+    cli_inform(c("{message}", "i" = "Overwrite was set to {.val yes}."))
   } else if (choice == "cancel" & project_exists) {
-    message("Did not create project: operation cancelled by user")
+    cli_inform("Did not create project: operation cancelled by user.")
   } else {
-    message("Did not create project: ", "'", project_name, "'", " already exists and overwrite is set to 'no'")
+    cli_inform(c(
+      "Did not create project {.val {project_name}}.",
+      "i" = "It already exists and {.arg overwrite_existing} is set to {.val no}."
+    ))
   }
 }
 
@@ -82,7 +87,7 @@ armadillo.delete_project <- function(project_name) { # nolint
     config = httr::add_headers(.get_auth_header())
   )
   .handle_request_error(response)
-  message(paste0("Deleted project '", project_name, "'"))
+  cli_inform("Deleted project {.val {project_name}}.")
 }
 
 #' List the projects
@@ -132,7 +137,7 @@ armadillo.delete_project_folder <- function(project, folder) { #nolint
   })
   filtered_objects <- Filter(Negate(is.null), objects)
   sapply(filtered_objects, .delete_object)
-  message(paste0("Deleted '", project, "/", folder, "'"))
+  cli_inform("Deleted {.val {project}/{folder}}.")
 }
 
 #' Gets the users of an given project name
@@ -155,7 +160,7 @@ armadillo.get_project_users <- function(project_name) { # nolint
 
   filtered <- rlist::list.filter(content, name == project_name)
   if (length(filtered) == 0) {
-    stop(paste0("Project ", project_name, " not found."))
+    cli_abort("Project {.val {project_name}} not found.", call = NULL)
   }
   return(filtered[[1]]$users)
 }
@@ -188,7 +193,7 @@ armadillo.get_project_users <- function(project_name) { # nolint
           default = NA)
       },
       error = function(cond) {
-        print("Unrecognised response: please choose from 'yes', 'no' or 'cancel'")
+        cli_inform("Unrecognised response: please choose from {.val yes}, {.val no} or {.val cancel}.")
       }
     )
   }
@@ -200,8 +205,12 @@ armadillo.get_project_users <- function(project_name) { # nolint
 }
 
 .get_overwrite_choice <- function(project_name, project_exists, overwrite_existing) {
-  if (!any(c("choose", "yes", "no") %in% overwrite_existing)) {
-    stop("`overwrite` must be one of 'choose', 'yes', 'no'")
+  if (length(overwrite_existing) != 1 || !overwrite_existing %in% c("choose", "yes", "no")) {
+    supplied <- .describe_supplied(overwrite_existing)
+    cli_abort(
+      "{.arg overwrite_existing} must be one of {.val choose}, {.val yes} or {.val no}, not {supplied}.",
+      call = NULL
+    )
   }
   if (project_exists & overwrite_existing == "choose") {
     choice <- .make_overwrite_menu(project_name)
@@ -219,12 +228,12 @@ armadillo.get_project_users <- function(project_name) { # nolint
 #' @param users A list collection of the users that should have access to the project
 #' @return A message indicating what operation has been performed
 #'
+#' @importFrom cli format_inline
 #' @noRd
 .create_project_message <- function(project_name, users) {
   if (length(users) == 0) {
-    usermessage <- "without users"
-  } else {
-    usermessage <- paste0("with users: ", paste(unlist(users), collapse = ", "))
+    return(format_inline("Created project {.val {project_name}} without users."))
   }
-  paste0("Created project '", project_name, "' ", usermessage)
+  users <- unlist(users)
+  format_inline("Created project {.val {project_name}} with users: {.val {users}}.")
 }

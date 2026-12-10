@@ -82,7 +82,7 @@ test_that(".upload_object uploads object", {
         file
       }
     ),
-    "Uploaded example/test"
+    "Uploaded .example/test"
   )
   stub_registry_clear()
 })
@@ -163,7 +163,7 @@ test_that(".delete_object_with_extension deletes an object with parquet extensio
   
   expect_message(
     .delete_object_with_extension("project", "core", "nonrep", ".parquet"),
-    "Deleted 'core/nonrep'"
+    "Deleted .core/nonrep"
   )
   
   stub_registry_clear()
@@ -211,7 +211,7 @@ test_that(".copy_object warns if you copy an object onto itself", {
       name = "test",
       extension = ".parquet"
     ),
-    "Cannot copy table or resource onto itself\\."
+    "Can't copy table or resource onto itself\\."
   )
 })
 
@@ -237,7 +237,7 @@ test_that(".copy_object copies object", {
       new_name = "copy",
       extension = ".parquet"
     ),
-    "Copied 'project/core/nonrep' to 'project/core/copy'"
+    "Copied .project/core/nonrep. to .project/core/copy"
   )
   
   stub_registry_clear()
@@ -371,7 +371,7 @@ test_that(".move_object warns if you move an object onto itself", {
       name = "test",
       extension = ".parquet"
     ),
-    "Cannot move table or resource onto itself\\."
+    "Can't move table or resource onto itself\\."
   )
 })
 
@@ -397,7 +397,7 @@ test_that(".move_object moves object", {
       new_name = "renamed",
       extension = ".parquet"
     ),
-    "Moved 'project/core/nonrep' to 'project/other/renamed'"
+    "Moved .project/core/nonrep. to .project/other/renamed"
   )
   
   stub_registry_clear()

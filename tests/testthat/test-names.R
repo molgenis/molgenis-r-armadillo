@@ -8,10 +8,10 @@ test_that(".check_project_name checks for single character argument", {
 })
 
 test_that(".check_project_name checks name length", {
-  expect_error(.check_project_name(""), "Project name cannot be empty")
+  expect_error(.check_project_name(""), "Project name can't be empty")
   expect_error(
     .check_project_name(strrep("x", 57)),
-    "Project name has max 56 characters\\."
+    "Project name must have at most 56 characters\\."
   )
 })
 
@@ -69,35 +69,32 @@ test_that(".check_full_table_name checks name for single character argument", {
 test_that(".check_full_name checks name length", {
   expect_error(
     .check_full_name("", "name"),
-    "Folder, table or resource name cannot be empty"
+    "Folder, table or resource name can't be empty"
   )
   expect_error(
     .check_full_name("folder", ""),
-    "Folder, table or resource name cannot be empty"
+    "Folder, table or resource name can't be empty"
   )
   expect_error(
     .check_full_name(strrep("x", 1000), strrep("y", 24)),
-    "Folder \\+ table/resource name cannot be longer than 1024 characters\\."
+    "Folder \\+ table/resource name must have at most 1024 characters\\."
   )
 })
 
 test_that(".check_full_name checks for valid characters", {
-  expected_first_part <- "Name: "
-  expected_last_part <- paste0(
-    " has invalid characters.\nOnly ASCII letters, ",
-    "digits, '_', '-' and ':' are permitted."
-  )
+  expected_first_part <- "Name must contain only ASCII letters"
+  expected_last_part <- ".*Name is \".*\""
   expect_error(
     .check_full_name("folder", "\U72B0"),
-    paste0(expected_first_part, "\U72B0", expected_last_part)
+    paste0(expected_first_part, expected_last_part)
   )
   expect_error(
     .check_full_name("folder", "ármadïllø"),
-    paste0(expected_first_part, "ármadïllø", expected_last_part)
+    paste0(expected_first_part, expected_last_part)
   )
   expect_error(
     .check_full_name("folder", "A b"),
-    paste0(expected_first_part, "A b", expected_last_part)
+    paste0(expected_first_part, expected_last_part)
   )
 })
 

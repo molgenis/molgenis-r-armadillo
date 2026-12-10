@@ -119,8 +119,12 @@ armadillo.get_token <- function(server) { # nolint
     config = httr::add_headers(.get_auth_header())
   )
   if (response$status_code == 401 || response$status_code == 403) {
-    stop("User does not have admin permissions on this server.",
-      call. = FALSE
+    cli_abort(
+      c(
+        "User doesn't have admin permissions on this server.",
+        "x" = "{.url {armadillo}} returned status {response$status_code}."
+      ),
+      call = NULL
     )
   }
 }
